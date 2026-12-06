@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b2036">
+<meta name="description" content="Internal MSP service desk for managing, updating, and exporting merchant terminal servicing requests.">
+<title>Internal Service Desk - MSP Terminal Servicing Request</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2036'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EMSP%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-app="internal">
+
+<header class="app-header">
+  <div class="shell header-inner">
+    <a class="brand brand-link" href="index.html">
+      <div class="logo" aria-hidden="true">MSP</div>
+      <div>
+        <h1>Terminal Servicing Request</h1>
+        <p>Internal Service Desk</p>
+      </div>
+    </a>
+    <div class="header-right">
+      <span class="role-badge internal">Internal</span>
+      <span class="user-chip" id="userChip" title="Signed in to the Internal Service Desk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+        <span id="currentUser">Staff</span>
+      </span>
+      <button type="button" class="header-link logout-link" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Sign out
+      </button>
+      <a class="header-link" href="merchant.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18"/><path d="M4 9V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M9 13h6"/></svg>
+        Merchant Portal
+      </a>
+      <div class="header-meta" aria-label="Current date and time">
+        <div class="meta-card">
+          <span>Date</span>
+          <strong data-live-date aria-live="off">&mdash;</strong>
+        </div>
+        <div class="meta-card time">
+          <span>Time</span>
+          <strong data-live-time aria-live="off">&mdash;</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="page-intro internal">
+    <div>
+      <span class="eyebrow">Internal Service Desk</span>
+      <h2>Service Request Dashboard</h2>
+      <p>Monitor, process, and resolve merchant terminal servicing requests. New merchant submissions appear here automatically.</p>
+    </div>
+    <div class="page-actions">
+      <span class="sync-status" title="Data synchronization status">
+        <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
+        <span id="syncLabel">Connecting&hellip;</span>
+      </span>
+      <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.5-7.1"/><path d="M21 3v6h-6"/></svg>
+        Refresh
+      </button>
+      <a class="btn btn-primary btn-sm" href="merchant.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New Request
+      </a>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Request overview">
+    <div class="stat">
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Total</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Reported Today</div>
+        <div class="stat-value" id="statToday">0</div>
+      </div>
+    </div>
+    <div class="stat c-open">
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Open</div>
+        <div class="stat-value" id="statOpen">0</div>
+      </div>
+    </div>
+    <div class="stat c-progress">
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.5-7.1"/><path d="M21 3v6h-6"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" id="statProgress">0</div>
+      </div>
+    </div>
+    <div class="stat c-resolved">
+      <div class="stat-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div>
+        <div class="stat-label">Resolved</div>
+        <div class="stat-value" id="statResolved">0</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card records-card" aria-labelledby="recordsTitle">
+    <div class="records-head">
+      <div>
+        <h2 id="recordsTitle">Request Log</h2>
+        <span class="count" id="recordsCount">No requests yet</span>
+      </div>
+      <div class="records-tools">
+        <button type="button" class="btn btn-ghost btn-sm" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="searchInput" placeholder="Search merchant, branch, TID, contact, or SR no." aria-label="Search requests">
+      </div>
+      <select id="statusFilter" class="filter-select" aria-label="Filter by status">
+        <option value="all">All statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+      </select>
+      <span class="showing" id="showingCount"></span>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Service Request No.</th>
+            <th scope="col">Date &amp; Time Reported</th>
+            <th scope="col">Merchant / Branch</th>
+            <th scope="col">TID</th>
+            <th scope="col">Contact</th>
+            <th scope="col">Error / Concern</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="recordsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+      </div>
+      <h3 id="emptyTitle">No service requests yet</h3>
+      <p id="emptyText">Merchant submissions will appear here with their generated reference numbers.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="shell">
+  <strong>MSP - Terminal Servicing Request</strong> &nbsp;&middot;&nbsp; Internal Service Desk &nbsp;&middot;&nbsp;
+  <span data-storage-note>Records are saved in this browser. Export the CSV regularly for backup.</span>
+</footer>
+
+<!-- Service slip -->
+<dialog id="slipDialog" aria-labelledby="slipTitle">
+  <div class="slip" id="printArea">
+    <div class="slip-head">
+      <div class="slip-brand">
+        <div class="slip-logo" aria-hidden="true">MSP</div>
+        <div>
+          <h3 id="slipTitle">Terminal Servicing Request</h3>
+          <p>Service Request Slip</p>
+        </div>
+      </div>
+      <div class="slip-no">
+        <span>Service Request No.</span>
+        <strong id="slipSrNo">&mdash;</strong>
+      </div>
+    </div>
+
+    <div class="slip-grid">
+      <div class="slip-item">
+        <span>Date Reported</span>
+        <strong id="slipDate">&mdash;</strong>
+      </div>
+      <div class="slip-item">
+        <span>Time Reported</span>
+        <strong class="mono" id="slipTime">&mdash;</strong>
+      </div>
+      <div class="slip-item">
+        <span>Status</span>
+        <strong id="slipStatus">&mdash;</strong>
+      </div>
+      <div class="slip-item">
+        <span>TID</span>
+        <strong class="mono" id="slipTid">&mdash;</strong>
+      </div>
+      <div class="slip-item wide">
+        <span>Merchant Name</span>
+        <strong id="slipMerchant">&mdash;</strong>
+      </div>
+      <div class="slip-item wide">
+        <span>Branch Location</span>
+        <strong id="slipBranch">&mdash;</strong>
+      </div>
+      <div class="slip-item">
+        <span>Contact Person</span>
+        <strong id="slipContactPerson">&mdash;</strong>
+      </div>
+      <div class="slip-item">
+        <span>Contact Number</span>
+        <strong id="slipContactNumber">&mdash;</strong>
+      </div>
+    </div>
+
+    <div class="slip-concern">
+      <span>Error / Concern</span>
+      <p id="slipConcern">&mdash;</p>
+    </div>
+
+    <div class="slip-signatures">
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <strong>Received by (MSP)</strong>
+        <span>Signature over printed name / Date</span>
+      </div>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <strong>Serviced by (Technician)</strong>
+        <span>Signature over printed name / Date</span>
+      </div>
+    </div>
+
+    <div class="slip-foot">
+      <span>MSP - Terminal Servicing Request</span>
+      <span id="slipGenerated">&mdash;</span>
+    </div>
+  </div>
+
+  <div class="dialog-actions no-print">
+    <span class="left-note">Tip: use your browser's print dialog to save as PDF.</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="slipCopyBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy No.
+    </button>
+    <button type="button" class="btn btn-ghost btn-sm" id="slipCloseBtn">Close</button>
+    <button type="button" class="btn btn-primary btn-sm" id="slipPrintBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+      Print Slip
+    </button>
+  </div>
+</dialog>
+
+<!-- Delete confirmation -->
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="confirm-body">
+    <h3 id="confirmTitle">Delete this service request?</h3>
+    <p>Request <span class="mono" id="confirmSrNo">&mdash;</span> will be permanently removed. This action cannot be undone.</p>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost btn-sm" id="cancelDeleteBtn">Cancel</button>
+    <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Delete Request</button>
+  </div>
+</dialog>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<script src="assets/core.js"></script>
+<script src="assets/internal.js"></script>
+</body>
+</html>
